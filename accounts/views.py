@@ -118,9 +118,13 @@ def student_dashboard(request):
 
 # ------------------------------------------------------
 # CODE EXECUTION (Python / C++ / Java)
-def execute_code(code, language):
+def execute_code(code, language, custom_input=""):
     """Run Python, C++, or Java code and return stdout + stderr."""
     stdout, stderr = "", ""
+    # Ensure input ends with newline for commands expecting it
+    if custom_input and not custom_input.endswith('\n'):
+        custom_input += '\n'
+        
     try:
         if language == "python":
             with tempfile.NamedTemporaryFile(delete=False, suffix=".py") as temp:
@@ -128,6 +132,7 @@ def execute_code(code, language):
                 temp.flush()
                 result = subprocess.run(
                     ["python", temp.name],
+                    input=custom_input,
                     capture_output=True, text=True, timeout=5
                 )
                 stdout, stderr = result.stdout, result.stderr
@@ -146,7 +151,7 @@ def execute_code(code, language):
                     stderr = compile_result.stderr
                 else:
                     run_result = subprocess.run(
-                        [exe_file], capture_output=True, text=True, timeout=5
+                        [exe_file], input=custom_input, capture_output=True, text=True, timeout=5
                     )
                     stdout, stderr = run_result.stdout, run_result.stderr
 
@@ -164,7 +169,7 @@ def execute_code(code, language):
                 else:
                     run_result = subprocess.run(
                         ["java", "Main"],
-                        capture_output=True, text=True, timeout=5, cwd=tmpdir
+                        input=custom_input, capture_output=True, text=True, timeout=5, cwd=tmpdir
                     )
                     stdout, stderr = run_result.stdout, run_result.stderr
 
@@ -182,11 +187,12 @@ def submit_assignment(request, assignment_id):
 
     if request.method == "POST":
         code = request.POST['code']
+        custom_input = request.POST.get('custom_input', '')
         action = request.POST.get("action")  # run / submit
         current_time = timezone.now()
 
         # Run code
-        stdout, stderr = execute_code(code, assignment.language)
+        stdout, stderr = execute_code(code, assignment.language, custom_input)
 
         # Check for late submission
         is_late = current_time > assignment.deadline

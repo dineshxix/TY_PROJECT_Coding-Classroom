@@ -206,6 +206,17 @@
                                     >{{ request.POST.code }}</textarea>
                                 </div>
                             </div>
+
+                            <div class="mb-4">
+                                <label for="customInput" class="form-label fw-bold">Provide Custom Input (Optional):</label>
+                                <textarea 
+                                    id="customInput" 
+                                    name="custom_input" 
+                                    class="form-control" 
+                                    rows="3" 
+                                    placeholder="Enter any inputs your program asks for (e.g., numbers, names, separated by newlines)..."
+                                >{{ request.POST.custom_input }}</textarea>
+                            </div>
                             
                             <div class="d-flex gap-2">
                                 <!-- Run button (just shows output, no save) -->
